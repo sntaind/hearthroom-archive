@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Hearthroom — 지금 판매하는 커피와 지난 커피의 카드 아카이브">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Hearthroom Coffee Archive</title>
+<style>
+/* 공개 커피 카드 아카이브(2026-09-20) — 스튜디오 홈의 검정 바탕 위에 흰 라벨 카드. 데이터는 api/coffees.js(window.HR_ARCHIVE — file:// 미리보기와 GitHub Pages 공용),
+   카드는 cards/<id>.svg(글자가 패스로 바뀐 자립형 SVG — 폰트 파일 없음). 라벨 종류·판매 상태만 알고 그 밖의 내부 정보는 받지 않는다. */
+:root { --bg: #0a0a0a; --ink: #f2efe9; --muted: rgba(242,239,233,.55); --line: rgba(242,239,233,.18); --card: #fff; --accent: #c4423a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.serif { font-family: ui-serif, 'New York', Georgia, 'Times New Roman', serif; }
+.key { font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .12em; text-transform: lowercase; font-size: 12px; color: var(--muted); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+header.top { position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 80%, rgba(10,10,10,0)); }
+header.top .wrap { display: flex; align-items: center; gap: 16px; padding: 18px 20px 14px; }
+header.top img { width: 30px; height: 30px; filter: invert(1); }
+header.top .brand { display: flex; flex-direction: column; line-height: 1.15; }
+header.top .brand b { font-weight: normal; font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .14em; font-size: 17px; }
+header.top .brand span { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+header.top .spacer { flex: 1; }
+nav.tabs { display: flex; gap: 4px; }
+nav.tabs button { font: inherit; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .1em; font-size: 14px; }
+nav.tabs button .n { margin-left: 6px; font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+nav.tabs button.is-on { color: var(--ink); border-color: var(--line); }
+
+section.deck { padding: 8px 0 40px; }
+section.deck[hidden] { display: none; }
+.deck-head { display: flex; align-items: baseline; gap: 14px; padding: 18px 0 14px; border-bottom: 1px dotted var(--line); margin-bottom: 22px; }
+.deck-head h1 { margin: 0; font-weight: normal; font-family: ui-serif, Georgia, serif; font-size: 26px; letter-spacing: .02em; }
+.deck-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 20px; }
+@media (max-width: 480px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 22px 14px; } .wrap { padding: 0 14px; } }
+figure.coffee { margin: 0; cursor: pointer; }
+figure.coffee .face { position: relative; aspect-ratio: 147.4 / 206.93; background: var(--card); border-radius: 6px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .25s ease, box-shadow .25s ease; }
+figure.coffee:hover .face { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+figure.coffee .face img { display: block; width: 100%; height: 100%; }
+figure.coffee figcaption { padding: 12px 2px 0; }
+figure.coffee .name { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+figure.coffee .name b { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+figure.coffee .name i { font-style: normal; font-family: ui-serif, Georgia, serif; font-size: 13px; color: var(--muted); }
+figure.coffee .notes { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+figure.coffee .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+figure.coffee .meta .price { color: var(--ink); font-variant-numeric: tabular-nums; }
+.deck.is-archive figure.coffee .face { opacity: .82; filter: saturate(.85); }
+.deck.is-archive figure.coffee:hover .face { opacity: 1; filter: none; }
+.empty { padding: 60px 0; text-align: center; color: var(--muted); }
+
+/* 상세 */
+dialog.detail { width: min(920px, calc(100vw - 32px)); max-width: none; border: 1px solid var(--line); border-radius: 18px; padding: 0; background: #111; color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+dialog.detail::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(6px); }
+dialog.detail .body { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 28px; padding: 28px; align-items: start; }
+@media (max-width: 720px) { dialog.detail .body { grid-template-columns: 1fr; padding: 20px; } }
+dialog.detail .face { aspect-ratio: 147.4 / 206.93; background: var(--card); border-radius: 8px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+dialog.detail .face img { display: block; width: 100%; height: 100%; }
+dialog.detail h2 { margin: 6px 0 2px; font-weight: 600; font-size: 24px; letter-spacing: -.01em; }
+dialog.detail .eng { font-family: ui-serif, Georgia, serif; font-size: 16px; color: var(--muted); margin-bottom: 18px; }
+dialog.detail dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; font-size: 14px; }
+dialog.detail dt { color: var(--muted); font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .1em; font-size: 12px; padding-top: 2px; }
+dialog.detail dd { margin: 0; }
+dialog.detail dd .chip { display: inline-block; margin: 0 6px 6px 0; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+dialog.detail .close { position: absolute; right: 14px; top: 10px; font: inherit; color: var(--muted); background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; padding: 6px; }
+dialog.detail .status { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; font-size: 11px; letter-spacing: .1em; font-family: ui-serif, Georgia, serif; font-variant: small-caps; border: 1px solid var(--line); color: var(--muted); }
+dialog.detail .status.is-active { color: var(--ink); border-color: var(--accent); }
+
+footer { padding: 30px 0 50px; border-top: 1px dotted var(--line); color: var(--muted); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; }
+footer .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="favicon.svg" alt="">
+    <div class="brand"><b>Hearthroom</b><span>coffee archive</span></div>
+    <span class="spacer"></span>
+    <nav class="tabs" aria-label="보기">
+      <button type="button" data-tab="now" class="is-on">now<span class="n" id="countNow">0</span></button>
+      <button type="button" data-tab="archive">archive<span class="n" id="countArchive">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="deck" id="deckNow">
+    <div class="deck-head"><h1>지금의 커피</h1><p>현재 판매 중인 커피</p></div>
+    <div class="grid" id="gridNow"></div>
+  </section>
+  <section class="deck is-archive" id="deckArchive" hidden>
+    <div class="deck-head"><h1>지난 커피</h1><p>판매를 마친 커피 기록 — 최근에 내린 순서</p></div>
+    <div class="grid" id="gridArchive"></div>
+  </section>
+  <footer><span id="generated"></span><span class="spacer"></span><span>hearthroom studio</span></footer>
+</main>
+
+<dialog class="detail" id="detail">
+  <button type="button" class="close" aria-label="닫기" data-close>×</button>
+  <div class="body">
+    <div class="face"><img id="detailImg" alt=""></div>
+    <div>
+      <span class="status" id="detailStatus"></span>
+      <h2 id="detailName"></h2>
+      <div class="eng" id="detailEng"></div>
+      <dl>
+        <dt>origin</dt><dd id="detailOrigin"></dd>
+        <dt>cup notes</dt><dd id="detailNotes"></dd>
+        <dt>roast</dt><dd id="detailRoast"></dd>
+        <dt>price</dt><dd id="detailPrice"></dd>
+        <dt>since</dt><dd id="detailSince"></dd>
+      </dl>
+    </div>
+  </div>
+</dialog>
+
+<script src="api/coffees.js"></script>
+<script>
+(() => {
+  const data = window.HR_ARCHIVE || { coffees: [], counts: { active: 0, archived: 0 }, generatedAt: '' };
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const month = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const price = value => (value ? `${value}원` : '');
+  const roastText = value => String(value || '').toLowerCase();
+  const card = coffee => `<figure class="coffee" data-id="${esc(coffee.id)}" tabindex="0" role="button" aria-label="${esc(coffee.name)}">
+    <div class="face"><img src="${esc(coffee.card)}" alt="${esc(coffee.name)} 라벨" loading="lazy" decoding="async"></div>
+    <figcaption>
+      <div class="name"><b>${esc(coffee.name)}</b>${coffee.engName ? `<i>${esc(coffee.engName)}</i>` : ''}</div>
+      ${coffee.cupNotes?.length ? `<div class="notes">${esc(coffee.cupNotes.join(' · '))}</div>` : ''}
+      <div class="meta"><span>${esc(roastText(coffee.roast))}${coffee.status !== 'active' && coffee.updatedAt ? ` · ${month(coffee.updatedAt)}` : ''}</span>${coffee.status === 'active' && coffee.price ? `<span class="price">${esc(price(coffee.price))}</span>` : ''}</div>
+    </figcaption>
+  </figure>`;
+  const now = data.coffees.filter(c => c.status === 'active'), past = data.coffees.filter(c => c.status !== 'active');
+  $('gridNow').innerHTML = now.map(card).join('') || '<p class="empty">지금 판매 중인 커피가 없습니다.</p>';
+  $('gridArchive').innerHTML = past.map(card).join('') || '<p class="empty">아직 기록이 없습니다.</p>';
+  $('countNow').textContent = now.length; $('countArchive').textContent = past.length;
+  $('generated').textContent = data.generatedAt ? `updated ${month(data.generatedAt)}.${String(new Date(data.generatedAt).getDate()).padStart(2, '0')}` : '';
+
+  const show = tab => {
+    document.querySelectorAll('nav.tabs button').forEach(button => button.classList.toggle('is-on', button.dataset.tab === tab));
+    $('deckNow').hidden = tab !== 'now'; $('deckArchive').hidden = tab !== 'archive';
+    if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
+    window.scrollTo({ top: 0 });
+  };
+  document.querySelectorAll('nav.tabs button').forEach(button => button.addEventListener('click', () => show(button.dataset.tab)));
+  show(location.hash === '#archive' ? 'archive' : 'now');
+
+  const dialog = $('detail');
+  const open = id => {
+    const coffee = data.coffees.find(c => c.id === id); if (!coffee) return;
+    $('detailImg').src = coffee.card; $('detailImg').alt = `${coffee.name} 라벨`;
+    $('detailStatus').textContent = coffee.status === 'active' ? 'now serving' : 'archived';
+    $('detailStatus').classList.toggle('is-active', coffee.status === 'active');
+    $('detailName').textContent = coffee.name; $('detailEng').textContent = coffee.engName || '';
+    $('detailOrigin').innerHTML = (coffee.originLines || []).map(esc).join('<br>') || '–';
+    $('detailNotes').innerHTML = (coffee.cupNotes || []).map(note => `<span class="chip">${esc(note)}</span>`).join('') + (coffee.engCupNotes ? `<div style="color:var(--muted);font-size:13px">${esc(coffee.engCupNotes)}</div>` : '') || '–';
+    $('detailRoast').textContent = roastText(coffee.roast) || '–';
+    $('detailPrice').textContent = coffee.status === 'active' && coffee.price ? price(coffee.price) : '–';
+    $('detailSince').textContent = [month(coffee.createdAt), coffee.status !== 'active' ? `${month(coffee.updatedAt)} 까지` : ''].filter(Boolean).join(' – ') || '–';
+    dialog.showModal();
+  };
+  document.querySelectorAll('.grid').forEach(grid => {
+    grid.addEventListener('click', event => { const figure = event.target.closest('figure.coffee'); if (figure) open(figure.dataset.id); });
+    grid.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { const figure = event.target.closest('figure.coffee'); if (figure) { event.preventDefault(); open(figure.dataset.id); } } });
+  });
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+})();
+</script>
+</body>
+</html>
