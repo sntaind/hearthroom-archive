@@ -3,101 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="Hearthroom — 지금 판매하는 커피와 지난 커피의 카드 아카이브">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@400;500&family=Nanum+Myeongjo:wght@400;700&display=swap">
 <title>Hearthroom Coffee Archive</title>
 <style>
-/* 공개 커피 카드 아카이브(2026-09-20) — 스튜디오 홈의 검정 바탕 위에 흰 라벨 카드. 데이터는 api/coffees.js(window.HR_ARCHIVE — file:// 미리보기와 GitHub Pages 공용),
-   카드는 cards/<id>.svg(글자가 패스로 바뀐 자립형 SVG — 폰트 파일 없음). 라벨 종류·판매 상태만 알고 그 밖의 내부 정보는 받지 않는다. */
-:root { --bg: #0a0a0a; --ink: #f2efe9; --muted: rgba(242,239,233,.55); --line: rgba(242,239,233,.18); --card: #fff; --accent: #c4423a; }
+/* 공개 커피 카드 아카이브(2026-09-20) — 데이터는 api/coffees.js(window.HR_ARCHIVE — file:// 미리보기와 GitHub Pages 공용),
+   카드는 cards/<id>.svg(글자가 패스로 바뀐 자립형 SVG — 폰트 파일 없음). 라벨 종류·판매 상태만 알고 그 밖의 내부 정보는 받지 않는다.
+   2026-11-22 rrq.kr COFFEE 목록 어법으로(흰 바탕, 상품마다 번호 원 / 한글명 / 영문명 / 컵노트 / 로스트·가격 — 줄마다 밑줄).
+   헤더는 가운데 로고(SVG/scroll logo header.svg 패스 그대로 인라인) 하나, 탭 없이 판매 중 → 점선 → 판매 종료(스튜디오 홈과 같은 순서).
+   rrq의 Sirenne·adobe 명조는 상용·도메인 한정이라 공개 페이지엔 무료 대체(Nanum Myeongjo — rrq의 폴백과 같다 · Alegreya SC). */
+:root { --bg: #fff; --ink: #111; --muted: rgba(17,17,17,.5); --line: #111; --ko: 'Nanum Myeongjo', 'AppleMyungjo', serif; --en: 'Alegreya SC', 'Nanum Myeongjo', serif; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--ko); font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
-.serif { font-family: ui-serif, 'New York', Georgia, 'Times New Roman', serif; }
-.key { font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .12em; text-transform: lowercase; font-size: 12px; color: var(--muted); }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
 
-header.top { position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 80%, rgba(10,10,10,0)); }
-header.top .wrap { display: flex; align-items: center; gap: 16px; padding: 18px 20px 14px; }
-header.top img { width: 30px; height: 30px; filter: invert(1); }
-header.top .brand { display: flex; flex-direction: column; line-height: 1.15; }
-header.top .brand b { font-weight: normal; font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .14em; font-size: 17px; }
-header.top .brand span { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-header.top .spacer { flex: 1; }
-nav.tabs { display: flex; gap: 4px; }
-nav.tabs button { font: inherit; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .1em; font-size: 14px; }
-nav.tabs button .n { margin-left: 6px; font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
-nav.tabs button.is-on { color: var(--ink); border-color: var(--line); }
+header.top { padding: 34px 0 52px; display: flex; justify-content: center; }
+header.top a { display: block; line-height: 0; }
+header.top svg { width: 150px; height: auto; fill: var(--ink); }
 
-section.deck { padding: 8px 0 40px; }
-section.deck[hidden] { display: none; }
-.deck-head { display: flex; align-items: baseline; gap: 14px; padding: 18px 0 14px; border-bottom: 1px dotted var(--line); margin-bottom: 22px; }
-.deck-head h1 { margin: 0; font-weight: normal; font-family: ui-serif, Georgia, serif; font-size: 26px; letter-spacing: .02em; }
-.deck-head p { margin: 0; color: var(--muted); font-size: 13px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 20px; }
-@media (max-width: 480px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 22px 14px; } .wrap { padding: 0 14px; } }
-figure.coffee { margin: 0; cursor: pointer; }
-figure.coffee .face { position: relative; aspect-ratio: 147.4 / 206.93; background: var(--card); border-radius: 6px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .25s ease, box-shadow .25s ease; }
-figure.coffee:hover .face { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 64px 44px; align-items: start; }
+.rule { margin: 72px 0 64px; height: 2px; background: radial-gradient(circle, var(--line) .9px, transparent 1.1px) 0 0 / 5px 2px repeat-x; }
+.rule[hidden] { display: none; }
+figure.coffee { margin: 0; cursor: pointer; outline: none; }
+figure.coffee .face { position: relative; aspect-ratio: 147.4 / 206.93; background: #fff; border: 1px solid rgba(17,17,17,.14); border-radius: 6px; overflow: hidden; }
 figure.coffee .face img { display: block; width: 100%; height: 100%; }
-figure.coffee figcaption { padding: 12px 2px 0; }
-figure.coffee .name { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-figure.coffee .name b { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
-figure.coffee .name i { font-style: normal; font-family: ui-serif, Georgia, serif; font-size: 13px; color: var(--muted); }
-figure.coffee .notes { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-figure.coffee .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); }
-figure.coffee .meta .price { color: var(--ink); font-variant-numeric: tabular-nums; }
-.deck.is-archive figure.coffee .face { opacity: .82; filter: saturate(.85); }
-.deck.is-archive figure.coffee:hover .face { opacity: 1; filter: none; }
+.is-past figure.coffee .face { opacity: .78; }
+figure.coffee:hover .face, figure.coffee:focus-visible .face { opacity: 1; border-color: var(--line); }
+
+/* rrq .rr-info — 번호 줄 아래부터 모든 줄 밑줄 */
+.info { margin-top: 14px; }
+.info .line { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.info .no-line { padding: 0 0 6px; line-height: 0; }
+.info .no { display: inline-flex; width: 17px; height: 17px; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: var(--ink); font-family: var(--en); font-size: 10px; line-height: 1; }
+.info .ko { padding: 7px 0 6px; font-family: var(--ko); font-size: 13px; font-weight: 700; letter-spacing: -.01em; line-height: 1.75; }
+.info .en, .info .row { font-family: var(--en); font-size: 12px; letter-spacing: .04em; line-height: 1.5; text-transform: lowercase; }
+.info .note { font-family: var(--ko); font-size: 12px; letter-spacing: -.01em; line-height: 1.6; }
+.dot { margin: 0 .25em; }
+.info .row { display: flex; justify-content: space-between; gap: 8px; }
+.info .row .value { font-variant-numeric: tabular-nums; text-transform: none; white-space: nowrap; }
+.is-past .info .row .value { color: var(--muted); }
+figure.coffee:hover .ko { text-decoration: underline; text-underline-offset: 3px; }
 .empty { padding: 60px 0; text-align: center; color: var(--muted); }
 
-/* 상세 */
-dialog.detail { width: min(920px, calc(100vw - 32px)); max-width: none; border: 1px solid var(--line); border-radius: 18px; padding: 0; background: #111; color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
-dialog.detail::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(6px); }
-dialog.detail .body { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 28px; padding: 28px; align-items: start; }
-@media (max-width: 720px) { dialog.detail .body { grid-template-columns: 1fr; padding: 20px; } }
-dialog.detail .face { aspect-ratio: 147.4 / 206.93; background: var(--card); border-radius: 8px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
-dialog.detail .face img { display: block; width: 100%; height: 100%; }
-dialog.detail h2 { margin: 6px 0 2px; font-weight: 600; font-size: 24px; letter-spacing: -.01em; }
-dialog.detail .eng { font-family: ui-serif, Georgia, serif; font-size: 16px; color: var(--muted); margin-bottom: 18px; }
-dialog.detail dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; font-size: 14px; }
-dialog.detail dt { color: var(--muted); font-family: ui-serif, Georgia, serif; font-variant: small-caps; letter-spacing: .1em; font-size: 12px; padding-top: 2px; }
-dialog.detail dd { margin: 0; }
-dialog.detail dd .chip { display: inline-block; margin: 0 6px 6px 0; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
-dialog.detail .close { position: absolute; right: 14px; top: 10px; font: inherit; color: var(--muted); background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; padding: 6px; }
-dialog.detail .status { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; font-size: 11px; letter-spacing: .1em; font-family: ui-serif, Georgia, serif; font-variant: small-caps; border: 1px solid var(--line); color: var(--muted); }
-dialog.detail .status.is-active { color: var(--ink); border-color: var(--accent); }
-
-footer { padding: 30px 0 50px; border-top: 1px dotted var(--line); color: var(--muted); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; }
+footer { margin-top: 96px; padding: 18px 0 40px; border-top: 1px solid var(--line); font-family: var(--en); font-size: 11px; letter-spacing: .04em; text-transform: lowercase; display: flex; gap: 16px; flex-wrap: wrap; }
 footer .spacer { flex: 1; }
+
+@media (max-width: 1024px) { .wrap { padding: 0 4vw; } .grid { gap: 56px 24px; } }
+@media (max-width: 767px) {
+  header.top { padding: 22px 0 36px; }
+  header.top svg { width: 120px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 16px; }
+  .rule { margin: 56px 0 48px; }
+}
+
+/* 상세 — rrq 상품 창처럼 흰 판, 왼쪽 카드 | 오른쪽 제목 · 줄 항목 */
+dialog.detail { width: min(880px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); border: 0; border-radius: 0; padding: 0; background: #fff; color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog.detail::backdrop { background: rgba(17,17,17,.45); }
+dialog.detail .body { display: grid; grid-template-columns: minmax(200px, 360px) 1fr; gap: 34px; padding: 34px; align-items: start; }
+@media (max-width: 720px) { dialog.detail .body { grid-template-columns: 1fr; padding: 20px; gap: 22px; } dialog.detail .body > .face { max-width: 260px; } }
+dialog.detail .face { aspect-ratio: 147.4 / 206.93; border: 1px solid rgba(17,17,17,.14); border-radius: 6px; overflow: hidden; }
+dialog.detail .face img { display: block; width: 100%; height: 100%; }
+dialog.detail h2 { margin: 0 0 14px; padding-right: 30px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; line-height: 1.5; }
+dialog.detail h2 .sep { margin: 0 .5em; font-weight: 400; }
+dialog.detail h2 .en { font-family: var(--en); font-weight: 500; font-size: 16px; letter-spacing: .04em; text-transform: lowercase; }
+dialog.detail dl { margin: 0; border-top: 1px solid var(--line); }
+dialog.detail dl > div { padding: 8px 0 7px; border-bottom: 1px solid var(--line); }
+dialog.detail dt { font-family: var(--en); font-size: 10px; letter-spacing: .08em; text-transform: lowercase; margin-bottom: 2px; }
+dialog.detail dd { margin: 0; font-size: 13px; line-height: 1.7; }
+dialog.detail dd .sub { font-family: var(--en); font-size: 12px; letter-spacing: .04em; text-transform: lowercase; }
+dialog.detail .status { display: inline-block; margin-bottom: 14px; padding: 1px 10px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--en); font-size: 11px; letter-spacing: .08em; text-transform: lowercase; }
+dialog.detail .status.is-active { background: var(--ink); color: #fff; }
+dialog.detail .close { position: absolute; right: 14px; top: 10px; font: inherit; color: var(--ink); background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; padding: 6px; }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <img src="favicon.svg" alt="">
-    <div class="brand"><b>Hearthroom</b><span>coffee archive</span></div>
-    <span class="spacer"></span>
-    <nav class="tabs" aria-label="보기">
-      <button type="button" data-tab="now" class="is-on">now<span class="n" id="countNow">0</span></button>
-      <button type="button" data-tab="archive">archive<span class="n" id="countArchive">0</span></button>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="deck" id="deckNow">
-    <div class="deck-head"><h1>지금의 커피</h1><p>현재 판매 중인 커피</p></div>
+<div class="wrap">
+  <header class="top"><a href="#" aria-label="Hearthroom" id="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 131.2 60.8"><path d="M110.1,43c0,0,0-.2,0-.3,0,0,0,.2,0,.3Z"/><path d="M110.2,43.3c0,0,0-.2-.1-.3,0,0,0,.2.1.3Z"/><path d="M110.2,43.3s0,0,0,0c0,0,0,0,0,0,0,0,0,0,0,0Z"/><path d="M110.1,43s0,0,0,0c0,0,0,0,0,0Z"/><path d="M21,42.7c0,0,0,.2,0,.3,0,0,0-.2,0-.3Z"/><path d="M21.1,43c0,0,0,.2-.1.3,0,0,0-.2.1-.3Z"/><path d="M21.1,43s0,0,0,0c0,0,0,0,0,0Z"/><path d="M21,43.3s0,0,0,0c0,0,0,0,0,0,0,0,0,0,0,0Z"/><path d="M6.7,28.8l-.6-.9c-.1.1-.2.3-.3.4l.6.9c.1-.1.2-.3.3-.4Z"/><path d="M6.7,28.8l-.6-.9c-.1.1-.2.3-.3.4l.6.9c.1-.1.2-.3.3-.4Z"/><path d="M125.5,28.3c.2-.6.2-.5.6-1s.4-.5.7-1,.3-.5.7-1,.3-.5.7-1,.4-.5.7-1,.3-.5.6-1c.1-.2,0-.5,0-.6-.3-.3-.5-.6-.8-.8s-.5-.5-.8-.8-.6-.5-.8-.8-.6-.5-.8-.8-.6-.4-.9-.7-.6-.5-.9-.7-.6-.4-.9-.6-.5-.5-.8-.8-.7-.3-1-.6-.6-.4-.9-.6-.6-.5-.9-.7-.7-.3-1-.5-.6-.4-1-.6-.6-.4-1-.6-.7-.4-1-.6-.7-.3-1-.5-.6-.4-1-.6-.7-.4-1-.5-.7-.3-1.1-.4-.7-.3-1-.5-.7-.4-1-.5-.7-.2-1.1-.4-.7-.4-1-.5-.7-.2-1.1-.4-.7-.3-1-.4-.7-.2-1.1-.3-.7-.3-1.1-.4-.7-.3-1.1-.4-.7-.3-1.1-.4-.7-.3-1.1-.4-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.8,0-1.1-.2-.7-.2-1.1-.3-.7-.2-1.1-.2-.8,0-1.1-.1-.7-.2-1.1-.3-.8,0-1.1-.1-.7-.1-1.1-.2-.7-.1-1.1-.2-.7-.1-1.1-.2-.7-.1-1.1-.2-.7,0-1.1-.1-.8,0-1.1,0-.8,0-1.1,0-.7-.1-1.1-.1-.8,0-1.1,0-.7-.1-1.1-.2-.8,0-1.1,0-.8-.1-1.1-.1-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8.1-1.1.1-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1.1-.8,0-1.1,0-.7.1-1.1.2-.8,0-1.1.1-.8,0-1.1,0-.7.1-1.1.2-.8,0-1.1.1-.8,0-1.1.1-.7.1-1.1.2-.7.2-1.1.3-.8,0-1.1.1-.7.2-1.1.3-.8,0-1.1.1-.7.1-1.1.2-.7.1-1.1.2-.7.2-1.1.2-.7.2-1.1.3-.8.1-1.1.2-.7.2-1.1.3-.7.2-1.1.3-.7.2-1.1.3-.7.2-1.1.3-.8.1-1.1.2-.7.3-1.1.4-.7.2-1.1.3-.7.2-1.1.4-.7.3-1.1.4-.7.2-1.1.4-.7.3-1.1.4-.7.3-1,.4-.7.2-1.1.4-.7.3-1,.5-.7.3-1,.4-.7.2-1.1.4-.6.4-1,.6-.7.2-1.1.4-.7.4-1,.5-.7.4-1,.5-.7.3-1,.5-.7.3-1,.5-.6.4-.9.6-.7.3-1,.5-.6.4-1,.6-.6.4-1,.6-.6.5-.9.7-.6.4-.9.6-.6.5-.9.7-.6.5-.9.7-.6.4-.9.7-.5.5-.8.8-.6.5-.9.7-.6.5-.8.8-.5.6-.8.8-.6.5-.8.8c-.2.2-.2.5,0,.7.3.5.4.4.8.9s.2.6.6,1.1.4.5.7,1,.4.5.7,1,.4.5.7,1,.2.6.6,1.1c.1-.1.2-.3.4-.4.4.4.4.4.6.9-.1.1-.3.3-.4.5.3.5.4.5.7.9s.4.5.7.9.3.5.6,1,.4.5.7.9.3.5.6,1,.3.5.7,1,.3.5.6,1,.4.5.7.9.3.5.6,1,.4.5.7.9.3.5.6,1c0,0,0,0,0,0,0,0,0,0,0,0,0,0,.1.1.2.2,0,0,0,0,0,0,.5.3.5.3,1,.5s.5.3,1,.5.5.2,1,.5.5.3,1,.5.5.2,1,.5.6.1,1,.5c-.3.2-.6.5-.8.7s-.5.5-.8.8-.6.4-.9.7-.5.6-.8.8-.6.5-.8.7-.5.6-.7.8-.6.5-.8.8-.5.6-.7.8-.5.5-.8.8-.5.6-.7.9-.5.6-.7.8-.4.6-.6.9-.5.6-.7.9-.5.6-.7.9-.4.7-.6,1-.5.6-.7.9-.4.6-.6,1-.4.7-.5,1-.4.6-.6,1c-.2-.3-.4-.6-.7-1s-.4-.6-.6-.9-.3-.7-.5-1-.4-.6-.6-1-.3-.7-.5-1-.3-.7-.4-1.1-.2-.7-.3-1.1-.3-.7-.4-1.1-.2-.7-.3-1.1-.2-.7-.2-1.1-.1-.7-.2-1.1,0-.8,0-1.1-.2-.7-.2-1.1,0-.8,0-1.1,0-.7,0-1.1.1-.7.1-1.1.1-.7.2-1.1,0-.7.1-1.1.2-.7.3-1.1.1-.7.2-1.1.2-.7.3-1.1.3-.7.4-1,.2-.7.4-1,.4-.6.5-1,.4-.6.5-1,.4-.6.5-1,.3-.7.5-1,.5-.6.7-.9.3-.6.6-.9c-.2-.5-.1-.6-.6-.9-.2.3-.5.5-.7.8s-.3.7-.5,1-.4.6-.6.9-.4.6-.5,1-.4.6-.6.9-.3.7-.5,1-.2.7-.3,1-.3.7-.4,1-.3.7-.5,1-.2.7-.3,1.1-.2.7-.3,1.1-.2.7-.2,1.1,0,.7,0,1.1,0,.7-.1,1.1-.1.7-.1,1.1,0,.7,0,1.1-.1.8,0,1.2.1.8.1,1.2,0,.8,0,1.2.1.8.2,1.1.2.7.3,1.1.2.8.3,1.1.3.7.4,1.1.2.7.3,1.1.3.7.5,1,.3.7.5,1,.3.7.5,1,.4.7.6,1,.4.6.6,1,.4.6.6,1,.4.7.6,1c0,.1.3.2.4.2s0,0,0,0c.2,0,.3,0,.4-.2.2-.3.4-.6.6-1s.4-.7.5-1,.4-.7.6-1,.4-.7.6-1,.4-.6.6-1,.5-.6.7-.9.4-.6.6-.9.4-.7.6-1,.5-.5.8-.8.4-.6.7-.9.5-.6.7-.8.5-.5.8-.8.5-.6.8-.8.5-.5.8-.8.5-.5.8-.8.6-.5.8-.8.6-.5.8-.8.5-.6.8-.8.6-.5.9-.7.6-.4.9-.7c0,0,0,0,0,0,0,0,0,0,0,0,0,0,0-.2,0-.3,0,0,0,0,0,0,0,0,0-.2,0-.3-.3-.4-.3-.4-.6-.8s-.2-.5-.5-.9-.4-.4-.6-.8-.2-.5-.5-.9-.3-.4-.6-.9-.4-.4-.6-.9c.3-.2.6-.4.9-.7s.7-.4,1-.6.6-.5.9-.7.6-.4,1-.6.7-.3,1-.5.7-.4,1-.6.6-.4,1-.6.7-.3,1-.5.6-.4,1-.6.7-.3,1-.5.7-.3,1-.5.7-.3,1-.4.7-.4,1-.5.7-.3,1-.5.7-.2,1.1-.4.7-.3,1-.4.7-.3,1-.5.7-.2,1.1-.4.7-.2,1.1-.4.7-.2,1.1-.3.7-.3,1-.5.7-.2,1.1-.3.7-.2,1.1-.3.7-.1,1.1-.2.7-.2,1.1-.3.7-.2,1.1-.3.7-.2,1.1-.3.7-.1,1.1-.2.7-.3,1.1-.3.8,0,1.1-.1.7-.1,1.1-.2.7-.2,1.1-.3.8,0,1.1,0,.7-.2,1.1-.2.7,0,1.1-.1.8,0,1.1,0,.8,0,1.1-.1.7-.2,1.1-.2.8,0,1.1,0,.7-.2,1.1-.2.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.7.1,1.1.2.8,0,1.1.1.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1.1.8,0,1.1.1.7.2,1.1.2.8,0,1.1,0,.7.2,1.1.3.8,0,1.1.2.7.1,1.1.2.7.2,1.1.2.7.2,1.1.2.7.1,1.1.2.7.1,1.1.2.7.2,1.1.3.7.2,1.1.3.7.2,1.1.3.7.2,1.1.3.7.2,1.1.3.7.3,1,.4.7.2,1.1.4.7.2,1.1.3.7.4,1,.5.7.2,1.1.3.7.3,1,.4.7.3,1,.4.7.4,1,.5.7.2,1.1.4.7.4,1,.6.7.3,1.1.4.7.4,1,.6.7.3,1,.5.7.4,1,.5.7.3,1,.5.6.5.9.6.7.3,1,.5.6.4,1,.6.6.5.9.7.7.3,1,.6.6.5.9.7c-.2.3-.4.6-.6.9s-.4.6-.6.9-.4.7-.6.9-.4.7-.6.9c-.3.4-.4.7-.6.9-.6.9-.6.8-.6.9,0,.1,0,.2.2.3,0,0,0,0,0,0,.3.2.5.5.8.8s.6.4.9.7.5.5.8.8.6.5.8.8.5.6.8.8.6.5.8.8.5.5.8.8.5.5.8.8.5.6.7.9.5.6.7.9.5.5.8.8.4.6.7.9.5.6.7.9.4.7.6,1,.4.6.7.9.4.6.6.9.4.6.6.9.4.7.6,1,.4.7.5,1,.5.6.6.9c0,.2.2.2.4.2,0,0,0,0,0,0,.2,0,.3,0,.4-.2.2-.3.5-.6.7-.9s.4-.7.6-1,.5-.6.7-1,.4-.7.6-1,.4-.7.6-1,.3-.7.4-1.1.3-.7.5-1.1.2-.8.3-1.1.3-.7.4-1.1.2-.8.3-1.1.3-.7.4-1.1,0-.8,0-1.2.2-.8.2-1.1,0-.8,0-1.2,0-.8,0-1.2,0-.7-.1-1.1,0-.7,0-1.1,0-.7-.1-1.1-.1-.7-.2-1.1-.2-.7-.3-1.1-.2-.7-.3-1.1-.2-.7-.3-1.1-.2-.7-.3-1-.3-.7-.4-1-.3-.7-.4-1-.3-.7-.4-1-.4-.6-.5-1-.4-.6-.6-.9-.4-.6-.6-.9-.4-.6-.6-.9-.4-.6-.6-.9ZM19.1,41.7c0,.4-.3-.1-.6-.3-.5-.2-.4-.3-.9-.5s-.5-.2-.9-.4-.5-.2-.9-.5-.6,0-.9-.5c.3-.3.6-.5.9-.7s.6-.5,1-.7c.4.3.3.4.6.9s.3.4.6.9.2.5.6.9.6.4.6,1ZM65.6,22c-.2.2,0,.3,0,.5,0,0,0,0,0,0,0-.2.1-.3,0-.5-.4,0-.8,0-1.2,0s-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.1.1-.8,0-1.1,0-.7.2-1.1.2-.8,0-1.1,0-.7.1-1.1.2-.8,0-1.1,0-.7.2-1.1.3-.7.1-1.1.2-.8,0-1.1,0-.7.2-1.1.3-.7.1-1.1.2-.7.1-1.1.2-.7.2-1.1.3-.7.2-1.1.3-.7.1-1.1.2-.7.2-1.1.3-.7.3-1.1.4-.7.2-1.1.3-.7.2-1.1.3-.7.3-1.1.4-.7.2-1.1.3-.7.3-1,.5-.7.2-1.1.4-.7.3-1,.5-.7.3-1,.4-.7.3-1,.4-.7.3-1,.4-.7.3-1.1.4-.7.3-1,.5-.7.3-1,.5-.6.4-1,.6-.6.4-1,.6-.7.3-1,.5-.6.4-1,.6-.7.3-1,.5-.6.5-.9.7-.7.4-1,.6-.6.4-1,.6-.6.5-.9.7-.6.4-1,.6-.6.5-.9.7-.6.5-.9.7-.6.4-.9.7c-.4-.3-.3-.5-.6-1s-.3-.5-.6-1-.3-.5-.6-.9-.4-.4-.7-.9-.3-.5-.6-.9-.3-.5-.6-.9-.3-.4-.7-.9-.2-.5-.5-1-.3-.4-.7-.9-.3-.5-.6-1-.4-.4-.7-.9-.3-.5-.6-.9-.3-.5-.6-.9-.3-.5-.6-1-.4-.4-.7-.9-.3-.5-.6-.9-.3-.5-.6-1-.4-.4-.6-.9c.3-.3.5-.5.8-.8s.6-.5.8-.8.5-.6.8-.8.5-.5.8-.8.6-.4.9-.7.6-.5.9-.7.6-.4.9-.6.6-.5.9-.7.6-.4.9-.7.7-.4,1-.6.6-.4.9-.6.7-.4,1-.6.6-.4,1-.6.7-.4,1-.6.6-.5.9-.6.7-.3,1-.5.6-.4,1-.6.7-.3,1-.4.7-.3,1-.5.7-.3,1-.5.7-.3,1-.5.7-.3,1-.5.7-.2,1.1-.4.7-.3,1-.5.7-.2,1.1-.4.7-.3,1.1-.4.7-.3,1.1-.4.7-.2,1.1-.3.7-.3,1-.5.7-.2,1.1-.3.7-.2,1.1-.3.7-.2,1.1-.3.7-.2,1.1-.3.7-.2,1.1-.3.7-.2,1.1-.3.7-.1,1.1-.2.7-.2,1.1-.3.7-.1,1.1-.2.8,0,1.1-.2.7-.2,1.1-.3.8,0,1.1-.1.7-.2,1.1-.2.7-.1,1.1-.2.7-.1,1.1-.2.7,0,1.1-.1.7-.2,1.1-.2.8,0,1.1,0,.8,0,1.1-.1.8,0,1.1,0,.7-.1,1.1-.2.8,0,1.1,0,.7,0,1.1-.1.8,0,1.1,0,.8,0,1.1,0,.8-.1,1.1-.1.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.1,0,.8,0,1.2,0c.2-.2-.1-.3-.1-.5,0,0,0,0,0,0,0,.2-.1.3,0,.5.4,0,.8,0,1.2,0s.8,0,1.1,0,.8.1,1.1.1.8,0,1.1,0,.8,0,1.1,0,.7.1,1.1.1.8,0,1.1,0,.8,0,1.1,0,.7.1,1.1.1.8,0,1.1,0,.7,0,1.1.1.8,0,1.1,0,.7.1,1.1.2.8,0,1.1,0,.7.2,1.1.2.8,0,1.1.1.7.2,1.1.2.8,0,1.1,0,.7.2,1.1.3.7.1,1.1.2.8,0,1.1.1.7.2,1.1.3.7.2,1.1.2.7.1,1.1.2.7.2,1.1.3.7.2,1.1.3.7.2,1.1.3.7.2,1.1.3.7.2,1.1.3.7.3,1.1.4.7.2,1.1.3.7.3,1.1.4.7.2,1.1.3.7.3,1.1.4.7.2,1.1.4.7.3,1.1.4.7.3,1.1.4.7.3,1,.5.7.2,1.1.4.7.3,1,.5.7.3,1,.5.7.2,1.1.4.6.4,1,.6.7.3,1,.5.7.3,1,.5.6.4,1,.6.7.4,1,.6.7.4,1,.5.6.5.9.7.7.3,1,.5.6.4.9.6.6.4.9.7.6.5.9.7.7.4.9.6.6.4.9.7.6.5.9.7.6.5.9.7.5.6.8.8.6.4.9.7.5.6.7.8c-.2.5-.2.5-.5,1s-.4.4-.7.9-.3.5-.6.9-.3.5-.6,1-.4.4-.7.9-.3.5-.6,1-.3.5-.6,1-.4.4-.7.9-.3.5-.6.9-.4.4-.7.9-.3.5-.6.9-.3.5-.6.9-.2.5-.5,1-.4.4-.7.9-.2.5-.5,1-.3.5-.6.9-.4.4-.7.9-.1.7-.6,1c-.3-.2-.6-.5-.9-.7s-.6-.4-.9-.7-.6-.5-.9-.7-.6-.4-.9-.7-.7-.3-1-.5-.6-.4-1-.6-.6-.5-.9-.7-.7-.4-1-.6-.6-.4-1-.6-.6-.4-1-.6-.7-.3-1-.5-.7-.4-1-.5-.6-.4-1-.6-.7-.3-1-.4-.6-.4-1-.6-.7-.3-1-.4-.7-.4-1-.5-.7-.3-1-.4-.7-.2-1.1-.4-.7-.3-1-.4-.7-.2-1.1-.3-.7-.3-1-.5-.7-.2-1.1-.3-.7-.2-1.1-.4-.7-.2-1.1-.4-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.1-1.1-.2-.7-.2-1.1-.3-.7-.2-1.1-.3-.7-.1-1.1-.2-.7-.1-1.1-.2-.7,0-1.1-.1-.7,0-1.1-.1-.7-.2-1.1-.3-.7,0-1.1-.1-.8,0-1.1,0-.7-.2-1.1-.2-.8,0-1.1,0-.7,0-1.1-.1-.7,0-1.1,0-.8,0-1.1,0-.7,0-1.1,0-.8,0-1.1,0-.8,0-1.1,0-.8,0-1.2,0ZM114.5,38.1c.3.2.6.4,1,.6s.6.6.9.8c0,0,0,0,0,0-.5.2-.5.2-1,.5s-.5.2-1,.5-.5.3-.9.5-.5.2-1,.5-.5.5-.5.3c0-.5.3-.4.6-.9s.3-.5.6-.9.4-.4.6-.9.2-.6.6-.9ZM125.2,59.3c-.2-.3-.4-.6-.6-.9s-.3-.7-.5-1-.4-.6-.6-.9-.4-.6-.6-.9-.4-.6-.6-.9-.5-.6-.7-.9-.5-.6-.7-.9-.4-.6-.7-.9-.5-.6-.7-.9-.5-.6-.7-.8-.5-.6-.7-.9-.6-.5-.8-.8-.5-.6-.8-.8-.6-.5-.8-.8-.5-.6-.7-.9-.6-.4-.9-.7-.6-.5-.8-.7-.5-.6-.8-.8-.6-.5-.9-.7c.4-.4.5-.2,1-.5s.5-.2,1-.5.5-.2,1-.5.5-.3,1-.5.5-.2,1-.5.5-.2,1-.5c0,0,0,0,0,0,0,0,0,0,.1-.1,0,0,0,0,0,0,0,0,0,0,0,0,.3-.5.4-.4.7-.9s.3-.5.6-1,.4-.5.7-.9.3-.5.6-1,.3-.5.6-1,.3-.5.7-1,.4-.5.7-.9.4-.5.7-.9.3-.5.6-1,.3-.5.7-1,.1-.6.6-1c.2.3.5.6.7.9s.4.6.6.9.4.6.6.9.3.7.5,1,.4.6.6.9.3.7.4,1,.3.7.4,1,.3.7.4,1,.2.7.3,1.1.3.7.3,1,.2.7.2,1.1.1.7.2,1.1,0,.7,0,1.1,0,.7,0,1.1,0,.7,0,1.1,0,.8,0,1.1,0,.8,0,1.1-.1.8-.2,1.1,0,.8-.2,1.1-.2.7-.3,1.1-.1.7-.3,1.1-.3.7-.4,1.1-.2.7-.3,1.1-.3.7-.5,1-.3.7-.5,1-.4.7-.6,1-.3.7-.5,1-.4.6-.6,1-.4.6-.7.9Z"/><path d="M70.6,34.6c0-.1,0-.2,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5h0c0-.2,0-.3,0-.5s0-.4,0-.5c0-.1,0-.3,0-.6s0-.1,0-.2h0c0-.2-.2-.4-.3-.4-.3,0-.5,0-.6,0h0c-.1,0-.2,0-.4,0s-.4,0-.5,0c-.1,0-.2,0-.5,0s-.4,0-.5,0c-.1,0-.2,0-.5,0s-.4,0-.5,0c-.1,0-.2,0-.5,0s-.2,0-.3,0c0,0-.1,0-.2,0h0s0,0,0,0c-.1,0-.2,0-.5,0s-.4,0-.5,0c-.1,0-.3,0-.5,0s-.3,0-.4,0h-.2c0,0-.2,0-.4,0s-.3,0-.5,0h0c-.1,0-.2,0-.5,0s-.4,0-.5,0c-.1,0-.3,0-.6,0s-.4.1-.4.3,0,0,0,0c0,0,0,0,0,0s0,0,0,0c0,.3,0,.4,0,.5,0,.1,0,.2,0,.5s0,.4,0,.5c0,.1,0,.3,0,.5s0,.4,0,.5c0,.1,0,.2,0,.5s0,.3,0,.4c0,0,0,.1,0,.2h0s0,0,0,0c0,.1,0,.2,0,.4s0,.4,0,.5h.1s-.1,0-.1,0c0,.1,0,.2,0,.5s0,.4,0,.5c0,.1,0,.2,0,.5s0,.3,0,.5h0c0,.1,0,.3,0,.5v1c0,.2,0,.4,0,.5,0,.1,0,.2,0,.5s0,.4,0,.5h0c0,.1,0,.2,0,.2,0,0,0,0,0,0s0,.2,0,.2c0,0,0,0,0,.1,0,0,0,.2.2.2,0,0,.2.1.2.1,0,0,0,0,0,0,0,0,0,0,.1,0,.2,0,.4,0,.5,0,.1,0,.2,0,.5,0,.2,0,.3,0,.5,0h0q0-.1,0-.1h0c.1.1.3.2.5.2.2,0,.4,0,.5,0,.1,0,.3,0,.5,0,.3,0,.4,0,.5,0,.1,0,.3,0,.5,0,.2,0,.4,0,.5,0,.1,0,.3,0,.5,0h1c.3,0,.4,0,.5,0,.1,0,.2,0,.5,0,.2,0,.4,0,.5,0h0c.1,0,.3,0,.5,0,.2,0,.3,0,.4,0h.7c0,0,.1,0,.2,0,0,0,.1-.2.1-.3,0,0,0,0,0,0,0,0,0-.1,0-.1s0,0,0-.2c0,0,0-.1,0-.2,0-.1,0-.3,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.3,0-.4h0c0-.2,0-.3,0-.5s0-.4,0-.5h0ZM70.4,35.6h0,0s0,0,0,0ZM69.6,36.6c0,.1,0,.2,0,.5s0,.4,0,.5h0c0,.2,0,.3,0,.5s0,.4,0,.5h0s0,0,0,0c-.1,0-.2,0-.4,0s-.4,0-.5,0c-.1,0-.2,0-.4,0,.2-.2.4-.4.6-.6.2-.3.4-.6.5-.9,0-.3,0-.5,0-.8,0,0,0-.2,0-.3,0,0,0-.2,0-.3,0-.2,0-.5,0-.7-.1-.3-.3-.6-.5-.9-.1-.2-.4-.4-.5-.5h0c0,0-.1-.1-.2-.2,0,0-.1-.1-.2-.2h0c0,0-.1-.1-.2-.2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.1,0,0,0,.2,0,.3,0,.2,0,.3,0,.5,0,.1,0,.2,0,.4,0s.3,0,.4,0h0c0,0,.1,0,.2,0h.1s0,0,0,0c0,.2,0,.4,0,.5,0,.1,0,.2,0,.5s0,.4,0,.5c0,.1,0,.2,0,.5s0,.4,0,.5c0,.1,0,.3,0,.5s0,.4,0,.5ZM67.6,33.3s0,0,0,0h0s0,0,0,0ZM69.6,30.7c0,.1,0,.3,0,.5s0,.4,0,.5c0,.1,0,.2,0,.5s0,0,0,.1h-.1s0,0-.2,0h0c0,0-.2,0-.3,0-.2,0-.3,0-.4,0-.1,0-.2,0-.4,0s-.2,0-.2,0c.2-.1.4-.3.5-.4.2-.2.5-.5.6-.8.1-.2.3-.6.4-.9,0-.2,0-.5,0-.7h.2c0,0,0,.2,0,.2,0,.1,0,.2,0,.5s0,.4,0,.5ZM66,36.5c0-.1,0-.2,0-.5s0-.3,0-.5h0c0-.1,0-.3,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.3,0-.4c0-.1,0-.2,0-.4,0,0,.2,0,.3,0,.3,0,.5.2.8.4.2.2.5.3.7.6.3.3.4.6.5.9,0,.3,0,.5,0,.9,0,0,0,0,0,.1h0c0,.3,0,.6-.2.7-.1.2-.3.3-.5.4,0,0-.2.1-.3.2-.2.2-.5.4-.8.5h-.3c-.1.2-.3.3-.4.3,0,0,0,0,0-.2,0-.1,0-.2,0-.4s0-.3,0-.4h0c0-.2,0-.3,0-.5s0-.4,0-.5ZM68.1,29.4c.3,0,.4,0,.5,0h0c0,.1,0,.2-.1.4h0c0,.1,0,.2,0,.3,0,.3-.2.6-.4.9h0c-.2.3-.3.6-.5.8-.2.2-.6.3-.9.4-.1,0-.3,0-.4,0,0,0,0,0,0-.1,0,0,0-.1,0-.3h0c0-.3,0-.4,0-.5,0,0,0,0,0-.1,0,0,0-.1,0-.2s0-.2,0-.3c0,0,0,0,0,0,0-.1,0-.3,0-.4h0c0-.2,0-.3,0-.4,0,0,0-.1,0-.2,0,0,0,0,0,0h1c.2,0,.4,0,.5,0h0c.1,0,.2,0,.5,0ZM67.6,29.3h0s0,0,0,0h0ZM61.6,37.6h0s0,0,0,0h0c0-.1,0-.3,0-.5s0-.4,0-.5,0-.2,0-.5,0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5h0s0,0,0,0c0,0,0,0,.1,0,0,0,.2,0,.3,0s.3,0,.4,0c0,0,0,0,0,0,0,0,0,0,.1,0,0,0,.2,0,.3,0,.2,0,.3,0,.4,0h0c0,0,.1,0,.2,0-.1,0-.3.2-.4.3-.3.2-.5.5-.7.9-.2.3-.4.7-.5,1,0,.3-.1.6,0,.9,0,.3.1.6.2.9h0c.1.3.2.7.4.9.2.2.4.3.6.5h0s0,0,0,0c0,0-.1,0-.2,0-.2,0-.4,0-.5,0-.1,0-.2,0-.5,0s-.3,0-.4,0h0c0-.1,0-.2,0-.5s0-.4,0-.5ZM62.1,31.1c.1.3.3.5.6.8.1.1.3.3.5.4,0,0-.1,0-.2,0-.2,0-.3,0-.4,0h-.1s0,0,0,0h0s0,0,0,0c0,0-.2,0-.3,0s-.2,0-.2,0h0s0,0,0,0c0,0,0,0,0,0,0,0,0,0,0-.1,0-.2,0-.4,0-.5h0c0-.2,0-.3,0-.5s0-.4,0-.5c0-.1,0-.2,0-.5s0-.4,0-.5h0c0-.1,0-.2,0-.3h0s0,0,.1,0c0,.2,0,.5,0,.7,0,.3.2.7.3,1ZM65.3,29.7h0c0,0,0,.2,0,.3s0,.2,0,.3c0,0,0,0,0,0,0,0,0,0,0,0,0,0-.1.2-.1.5s0,.3,0,.4c0,0,0,0,0,.1,0,0,0,.2,0,.4s0,.2,0,.3c0,0,0,.1,0,.2h0c-.2,0-.4,0-.6,0-.3,0-.5-.3-.8-.5l-.2-.2c-.2-.1-.4-.3-.5-.5-.1-.2-.3-.5-.4-.9,0-.2,0-.4,0-.7h0c.1,0,.3,0,.5,0s.4,0,.5,0c.1,0,.2,0,.5,0s.4,0,.5,0c.1,0,.2,0,.5,0s.1,0,.2,0h0s0,0,0,.1c0,0,0,0,0,0ZM62.9,35.8c0,0,0-.2,0-.3,0-.3.2-.6.4-.8v-.2c.2-.2.3-.4.5-.6.2-.1.4-.2.6-.3,0,0,.1,0,.2,0,.2,0,.4-.1.6-.2,0,.1,0,.3,0,.4,0,0,0,.2,0,.4s0,.3,0,.4h0c0,.2,0,.3,0,.5s0,.3,0,.4h.1s-.1,0-.1,0c0,.1,0,.2,0,.5s0,.4,0,.5c0,.1,0,.2,0,.4s0,.3,0,.4h0c0,.2,0,.3,0,.5s0,.3,0,.4c0,0,0,0,0,.1h-.2c-.3,0-.6-.2-.9-.3s-.5-.4-.7-.6c-.2-.3-.4-.5-.4-.8,0-.3-.1-.6-.2-.9ZM60.7,32.7h.1s0,0,0,0h0ZM61,39.4h0s0,0,0,0h0s0,0,0,0Z"/><path d="M65.8,16.7h.2s.3,0,.3,0h.1c.1,0,.3,0,.3,0,.4,0,.8.2.9.2.1,0,.4,0,.4-.2,0-.4-1-.5-.8-1,0-.2,0-.3,0-.4q0-.1.1-.4s0-.2,0-.8c0-.3.2-.5.6-.5,0,0,.1,0,.2,0,0,0,.2,0,.3,0,.1,0,.3,0,.3,0h.2c.1,0,.4.1.5.1.1,0,.3,0,.4,0h.3c.1,0,.2.2.2.4v.3s0,.4,0,.4c0,0,0,.3,0,.3,0,.1,0,.3,0,.3,0,.8-.8.8-.8,1.1,0,.2.3.2.4.2h.3c0-.1.6,0,.6,0,0,0,.2,0,.3,0h.3q.2,0,.7,0s.3-.1.3-.3c0-.3-1-.4-1.1-.7,0-.2,0-.2,0-.5,0-.2,0-.3,0-.5,0-.2,0-.4,0-.7v-.3s0-.3,0-.3c0,0,0-.1,0-.2,0,0,.1-.2.1-.2,0-.1,0-.4,0-.5v-.5c0-.1,0-.4,0-.8,0-.2.2-.4.3-.4h.3s.3,0,.3,0h0c0-.6-.5-.8-.9-.8,0,0-.2,0-.3,0h-.1c-.5,0-1-.2-1-.2-.2,0-.5.2-.5.4,0,.5.5.3.5.6v.2s.1.6.1.6c0,.3,0,.2,0,.8,0,.1,0,0,0,.2,0,.1-.1.3-.2.3h-.5s-.1,0-.2,0c0,0-.1,0-.2,0-.1-.1-.5-.1-.5-.1h-.2s-.2,0-.4,0h-.4c0,0-.1,0-.2,0-.3,0-.6-.3-.6-.6v-.3c0-.1,0-.5,0-.6,0-1.2,1-.2,1-1.2,0,0,0-.2-.2-.2h-.2s-.5,0-.5,0h-.3c-.2,0-.4,0-.6,0h-.1s0,0,0,0h-.6c-.2,0-.4.3-.5.6,0,.1.9.1.9.4v.8s-.2.3-.2.4v.6c.1.1,0,.6,0,.7v.6c0,.3.1.7.1.8v.3q0,.1,0,.5c0,.1-.2.3-.3.3h-.2c-.2,0-.3.3-.3.5,0,.3.3.4.5.4Z"/><path d="M102.5,22.1c0,0-.7-.2-.8.1,0,.1.2.3.3.4,0,0,.1,0,.2.1s.2,0,.2,0h.2c0,0,.1.1.2.2l1,.7.4.2c0,0,.4.2.5-.1.2-.4-.7-.3-.3-1.2,0-.1.7-1,.7-1,0,0,0-.1.1-.2,0,0,.2-.4.3-.6,0-.2.6-.7.7-.7.1,0,0,.6,0,.8h0c-.2.6-.2,1.4-.2,2l-.2.7c0,.3,0,.4.1.5q.1,0,.4-.1c.1,0,.3-.2.5-.3.2-.2.5-.6.8-.6.3-.2,1.7-1.1,1.8-1.1.1,0,0,.6,0,.7v.3c-.1,0-.3.3-.3.3,0,0,0,.2-.2.4,0,0,0,.5-.2.7,0,.1-.2.4-.4.3l-.4-.2h-.2c-.3-.2-.5,0-.6.2,0,.2,0,.2.2.3,0,0,.8.3.9.3,0,0,.1,0,.2.1,0,0,.2.1.3.1l.9.5c.2,0,.3,0,.4.1.3.1.4.2.4.2.2.1.4,0,.5-.2.2-.4-1.1-.8-.9-1.3v-.3c.1,0,.2-.4.2-.4,0,0,0-.4.2-.6l.2-.4c0,0,0-.2,0-.3,0,0,0-.2,0-.4l.4-.8.4-.7c.1-.3.4-.7.8-.5.1,0,.4,0,.4,0h.2c.1.1.6,0,.6-.1.1-.3.2-.7-.3-.9,0,0-.5,0-.9-.2v-.2c-.1,0-.3-.1-.5-.2-.5,0-.6.5-.8.7-.4.2-.7.3-.8.6-.7.6-1.5,1.2-2.1,1.9-.1,0-.3.2-.3.2-.2-.1.5-3.4.6-4.8l-.2-.3h-.2c0-.1-.5-.4-.5-.4,0,0,0,.1-.4,0h-.3c0-.1-.4-.3-.5-.1h0c0,.3.1.4.2.5,0,.2.2.3.2.4,0,0,0,.7-.1.8v.2c-.2.2-.4.4-.4.4v.3c-.1,0-.5.3-.5.5,0,.2-.2.5-.2.5,0,0-.2.3-.3.4h0c0,.1-.2.5-.2.5,0,.1-.7.9-1,1.1,0,0-.6-.2-.7-.2h-.2Z"/><path d="M97.1,20.7s.5.4.8.5h.2c0,0,.4.1.5.2.3.1.4.2.6.3.5.1.9,0,1.4-.3.3,0,.7-.1.9-.4.2-.2,1.2-1.2,1.3-1.5v-.3c.1,0,.4-.8.4-.8.1-.3.1-.8-.2-1.4,0-.1-.1-.5-.2-.7-.1-.3-.5-.4-.7-.6,0-.1-.6-.5-.6-.5h-.2c0,0-.4-.3-.4-.3h-.2c0,0-.5-.3-.5-.3-.2,0-.3,0-.5,0-.2,0-.4,0-.5,0h-.4c-.3,0-1.3.8-1.3.9-.2.2-.3.4-.4.6-.3.4-.4.5-.5.8-.3.8-.2,1.8-.1,2.6,0,.6.5.9.9,1.2ZM97.5,18l.2-.7v-.2c.1-.3,1.3-1.8,1.8-1.6,0,0,.5.3.7.3h.2c.3.2.6.7.7,1,.2.9.5,1,.3,1.7l-.3.8c0,0-.1.3-.1.3-.3.9-1.5,1.3-2.1,1.1h-.2c-.7-.3-1.5-2.3-1.3-2.7Z"/><path d="M75.6,14.1c.1,0,.2,0,.2,0,.2,0,.5-.1.5-.3,0,0,0-.2,0-.3,0,0,.1-.4.1-.4,0,0,0-.4,0-.4,0-.3.3-1,.4-1,.5-.3.9-.9,1.4-.8.1,0,.3-.1.5-.1.2,0,.3,0,.3,0,.3,0,.6.2.5.7q0,.1,0,.1c0,0-.1.3-.1.4v.8c0,.1,0,.4,0,.4,0,.1,0,.3,0,.4,0,0,0,.2,0,.2t0,.3c0,.1,0,.2-.1.3v.2c0,.1-.2.5-.2.5v.7c0,0-.1.5-.1.5,0,.1,0,.5-.3.4h-.7c0,0-.5.1-.6.4,0,.3.2.4.5.5.3,0,.6,0,.9,0l.8.2c.1,0,.2,0,.3,0,.2,0,.4,0,.5,0,0,0,.2,0,.2,0,0,0,.2,0,.3.1.1,0,.4,0,.5-.2,0-.3-.7-.6-.7-.7,0-.2-.1-.5-.1-.6v-.2s0-.2,0-.2c0,0,0-.1,0-.2,0,0,.1-.4.1-.5,0-.1,0-.4,0-.4,0-.3,0-.3,0-.4,0-.3.5-.3.7-.3,0,0,.3,0,.3,0,.2.3.4.6.4.8-.2,1.3,1.7,2.5,2.5,2.9,0,0,.7.2.8.2h.3s.4.2.4.2c0,0,.2,0,.3,0,.2,0,1.5.1,1.5-.5,0-.2,0-.3-.3-.3h-.5s-.4-.1-.5-.2c-.2,0-.4,0-.5,0-.4,0-1-.5-1.3-.8-.2-.2-.5-.4-.8-.6-.3-.2-1-1.2-.9-1.7,0-.5,1.1-.8,1.2-1.6,0-.1,0-1-.1-1.2,0-.1-.1-.3-.2-.5-.1-.3-1-1-1.3-1h-.2s-.3-.1-.3-.1c0,0-.2,0-.4,0-.2,0-.7,0-.7,0,0,0-.4,0-.4,0-.2,0-.7,0-.9,0h-.2c-.9-.1-2.3.3-3,.9-.2.1-.3.5-.4.7-.1.2-.3.3-.4.5-.4.9-.5.7-.6,1.5,0,.4,0,.8.6.9ZM80.7,12.8s0-.1,0-.2v-.4c0,0,.1-.7.1-.7,0-.1,0-.3,0-.3,0-.4.3-.3.5-.3,0,0,.2,0,.2,0h.3c.4.3.9.8.8,1.2,0,0-.1.3-.1.4,0,.2,0,.2,0,.3,0,.2-.6.8-.9.8h-.2c-.6-.1-.8-.1-.8-.5,0-.2,0-.3,0-.3Z"/><path d="M89.5,18.7s.5.4.8.5h.2s.4,0,.5.1c.3,0,.4.2.6.2.5.1.9-.1,1.4-.4.3,0,.7-.2.8-.5.1-.2,1.1-1.3,1.2-1.6v-.3c0,0,.3-.8.3-.8,0-.3,0-.8-.3-1.4-.1-.1-.2-.5-.3-.7-.1-.3-.5-.4-.7-.6,0-.1-.6-.4-.6-.4h-.2c0,0-.4-.3-.4-.3h-.2c0,0-.6-.2-.6-.2-.2,0-.3,0-.5,0-.2,0-.4,0-.6,0h-.4c-.3,0-1.2.9-1.3,1-.2.2-.3.4-.4.6-.2.4-.4.5-.5.8-.2.8,0,1.8,0,2.6.1.6.6.9,1,1.2ZM89.9,15.3v-.2c.1-.3,1.1-1.8,1.6-1.7,0,0,.5.2.8.3h.2c.3.1.6.7.8.9.2.9.6,1,.5,1.6l-.2.8c0,0,0,.3,0,.3-.2.9-1.4,1.4-2,1.3h-.2c-.8-.2-1.6-2.1-1.5-2.6l.2-.7Z"/><path d="M27.3,22.9l-.2-.4s0-.1,0-.2l-.4-.7c0-.2,0-.4-.1-.6,0,0-.2-.2-.2-.3,0,0,0-.2,0-.3l-.3-.5c-.1-.4-.4-1.6-.5-1.7,0,0-.2-.3-.3-.4-.3-.5-.2-1.5-.5-2v-.3c-.2-.5-.5-1.4.2-1.7,0,0,.3-.8.3-1h0c0-.1-.2-.5-.2-.5-.2-.1-.8-.2-1-.1,0,0-.7.7-.7.7-.1.3-.3.5-.2.8,0,.7-.1,1.8.2,2.5,0,0,.2.5.2.5,0,0,0,.2,0,.3v.3c.5.7.5,1.2.5,1.3.1.2.2.6.3.7l.4.6c.1.2,0,.3.1.5h0c0,.2,0,.5-.2.6l-.6.3s-.3.2-.5.2h-.3c-.2.3-.3.3-.3.3,0,0,0,0-.1.2,0,0-.2.1-.2.2l-.3.2c-.3.2-.6.2-.8-.1-.2-.4,0-.6-.5-1.6,0,0-.3-.6-.5-.5,0,0-.6.6-.8.9-.1.2-.3.3-.4.5,0,0-.6.5-.4.8,0,0,0,.2.2.1,0,0,.2,0,.2,0,0,0,.2-.4.4-.4.1,0,.5.2.5.3l.3.6v.4c.3.2.2.2.2.2v.2c.1,0,.3.6.4.7l.4.8s.4.5.4.6c0,.2.5.6-.3.9-.2,0-.3.5-.2.7,0,.2.4,0,.5,0l1.1-.6s.5-.3.5-.3c.2,0,.4,0,.8-.2.2-.1.5-.3.3-.6-.4-.7-1,.3-1.4-.5l-.2-.4s0-.2-.1-.4l-.2-.5c0-.1,0-.3-.1-.4v-.2c-.2-.1-.1-.2.1-.4q.2-.2.3-.2l.7-.4s.2,0,.2,0h.2c.2-.2.2-.2.3-.3,0,0,.2-.1.2-.1l.3-.2c.3-.2.8.4.9.6l.3.6c0,0,0,.2,0,.3v.2c.4.6-.7.9-.3,1.6.1.2.9-.1,1-.2.2-.1.3-.2.6-.3.2-.1.6-.1.7-.2,0,0,.4-.3.5-.3.1,0,.2,0,.3,0,0-.2.4-.3.3-.6-.4-.7-1.2.4-1.7-.5Z"/><path d="M35,20c-.2,0-.4.2-.6.4-.2.2-.4.4-.7.5l-.6.2c-.5,0-.6-.5-.8-.8v-.3c-.3-.4-.2-.5.2-.7h.2c0,0,.2-.1.2-.1.2,0,.3,0,.5,0,.1,0,.3,0,.4,0,.2,0,.3-.2.2-.4l-.3-.8s-.3-.2-.4-.2c-.2,0-.2.4-.5.5h-.2c0,0-.4.3-.5.4-.2,0-.4-.2-.5-.4l-.3-.8c0,0,0-.5,0-.5h0c0-.2,0-.3,0-.5h.2c1.1-.5,1.9,0,2,0,.2,0,.3-.2.2-.3,0,0-.4-.4-.5-.5-.2-.2-.3-.5-.4-.6-.2,0-.4,0-.5,0,0,0-.4.2-.4.2l-.4.2c-.5.2-.6.2-.8.2l-.8.3c-.3.1-.5.2-.6.2q0,0-.2,0h-.4c0,.2-.2.3-.1.4.1.3.3.6.6.5,0,0,.3-.1.3-.1,0,0,.3,0,.4.1v.4c.1,0,.2.3.2.3,0,.2,0,0,.2.6,0,0,0,.1,0,.2v.2c0,0,.3.8.3.8,0,0,0,0,.1.3v.4c.1,0,.2.2.2.2,0,0,.2.2.2.3.1,0,0,.2,0,.3.2.5.1.6-.2.8-.1,0-.4.4-.4.4-.3,0-.4.2-.3.4,0,0,.4.3.5.2l.3-.2h.2c0-.2.4-.3.4-.3.2,0,.5-.2.6-.2l.3-.2,1.1-.4c.4-.1.5,0,.7,0,.5-.2.2-.6.5-1.2,0-.1.1-.3,0-.4,0,0-.3-.2-.3-.2Z"/><path d="M54.6,17c-.1,0-.4-.2-.5-.2-.5,0-.8-.6-1.2-.8-.2,0-.8-1-.9-1.3,0-.3.3-.3.4-.6.2-.4.4-1.1.4-1.6,0-.1-.2-.8-.4-.7,0-.2-.2-.3-.3-.4-.1,0-.3-.2-.4-.4-.3-.2-.6-.5-.9-.4-.1,0-.3,0-.5,0,0,0-.5.2-.6.2-.5,0-.8.1-1.2.2l-2,.4s-.3.2-.3.3c0,.5.5.5.9.5h.5c.5,0,.4.6.6.9v.9s.3,2,.3,2q0,.7.2,1.3c0,.2-.2.5-.5.5h-.2s-.3,0-.4,0c0,0-.2.2-.2.3,0,.3,1.2.2,1.3.2.1,0,.3,0,.5,0h.2c.1,0,.5,0,.6-.1h.3s.7,0,.7,0h.4c.1,0,.2-.2.2-.3,0-.5-1.2-.2-1.3-1v-.2s-.2-.6-.2-.6c0-.2,0-.8.3-.8.2,0,.3,0,.5.2.3.2.4.6.9,1,.3.3.8.6,1,.7.3.1.4.2.8.4.1,0,.3,0,.5,0,0,0,.9,0,.9-.4q0-.1,0-.2ZM50.9,14.3h-.2c-.1,0-.5.2-.5.2-.2,0-.8-.1-.7-.5,0-.1-.1-.1-.1-.1,0-.1,0-.2,0-.4v-.2s0-.5,0-.5v-.2c0-.2,0-.4.2-.4.2-.2.4-.2.4-.2.2,0,1,.1,1.1,0,.1,0,.2.3.2.4.2.1.2.2.2.3v.3c0,.1,0,1-.4,1Z"/><path d="M45.6,16.9c-.7.2-.7.8-1.3.9,0,0-.2,0-.3,0-.2,0-.3.2-.4.3,0,0-.2,0-.2-.2,0,0,0-.3,0-.4,0-.4-.2-.4-.3-.7-.2-.6-.4-.9-.6-1.5,0-.2,0-.3-.1-.5-.2-.8-.5-1-.7-1.8-.1-.4-.2-.8-.3-1.2,0-.2,0-.4,0-.5,0-.3-.2-.8-.4-.8-.4,0-.5.5-.6.8-.1.4-.3.5-.4.9,0,.4,0,1.1,0,1.5-.2.9,0,1.1-.2,2,0,.6-.3.8-.4,1.5-.1.6-.2.9-.5,1.4-.2.2-.3.6-.5.7-.5.1-.7-.4-1.2-.3-.5.1-.6.5-.5,1,.2.7.9,1,1.6.8,1.3-.3,1.3-1.7,2-3,.2-.4,0-1,.6-1.1.3,0,.9-.5,1-.2.1.6.3.8.5,1.4,0,0,.2.2.2.3,0,0,0,.2-.2.2,0,0-.2,0-.3,0-.3,0-.6.4-.5.7,0,.2.3.4.5.3l.8-.2.5-.2c.2,0,.3,0,.5,0,.2,0,.2-.2.4-.2.2,0,.4,0,.6,0,.5-.2,1.4-1.2,1.3-1.5,0-.2-.2-.5-.4-.4ZM41.2,15.8c-.2,0-.4,0-.6.1-.1,0-.3,0-.3-.1,0-.5,0-.8.3-1.3.1-.4,0-1,.1-1,.2,0,.1.6.2.8,0,.3.2.4.3.7,0,0,.4.6,0,.7Z"/><path d="M63.4,10.3c0-.1-.2-.7-.3-.7-.1,0-.4.4-1,.4h-.6c-.3,0-.7.1-1,.2h-.3s-.3,0-.3,0h-1.8c0,0-.2.1-.3,0h-.2c-.1,0-.3,0-.4.1-.2,0-.3,0-.4-.1-.1,0-.2-.2-.5-.2-.2,0-.3.7-.3.8v.6c0,.1-.2.6-.2.7,0,.2.1.4.4.4.8,0,.2-1.3,1.2-1.3h1.4c.2,0,.5.2.5.3,0,.1,0,.2,0,.4v1.6c0,0,0,.2,0,.3v1.3c0,0,.1.7-.1.8l-.6.2c-.1,0-.7.3-.7.3-.2.2-.4.7-.4.7,0,.1.1.2.1.2.3,0,.3-.1.3-.1.1,0,.8,0,.8,0,.4,0,.7-.2.8-.2h1.1c0,0,0,0,0,0,.3.2.7,0,1,0,.1,0,.3,0,.4,0,.8-.1.8-1-.2-1.1-.3,0-.4,0-.7-.1-.2-.2-.4-.3-.5-.9v-2c-.1,0,0-.5,0-.5-.1,0,0-.2,0-.3v-.6c0-.3.1-.6.5-.6,0,0,.3-.1.4-.1h.7c1,0,.4,1.2,1.2,1.2.3,0,.3-.7.3-.8v-.9Z"/></svg></a></header>
+  <main>
     <div class="grid" id="gridNow"></div>
-  </section>
-  <section class="deck is-archive" id="deckArchive" hidden>
-    <div class="deck-head"><h1>지난 커피</h1><p>판매를 마친 커피 기록 — 최근에 내린 순서</p></div>
-    <div class="grid" id="gridArchive"></div>
-  </section>
+    <div class="rule" id="rule" hidden></div>
+    <div class="grid is-past" id="gridPast"></div>
+  </main>
   <footer><span id="generated"></span><span class="spacer"></span><span>hearthroom studio</span></footer>
-</main>
+</div>
 
 <dialog class="detail" id="detail">
   <button type="button" class="close" aria-label="닫기" data-close>×</button>
@@ -106,13 +100,12 @@ footer .spacer { flex: 1; }
     <div>
       <span class="status" id="detailStatus"></span>
       <h2 id="detailName"></h2>
-      <div class="eng" id="detailEng"></div>
       <dl>
-        <dt>origin</dt><dd id="detailOrigin"></dd>
-        <dt>cup notes</dt><dd id="detailNotes"></dd>
-        <dt>roast</dt><dd id="detailRoast"></dd>
-        <dt>price</dt><dd id="detailPrice"></dd>
-        <dt>since</dt><dd id="detailSince"></dd>
+        <div><dt>origin</dt><dd id="detailOrigin"></dd></div>
+        <div><dt>cup notes</dt><dd id="detailNotes"></dd></div>
+        <div><dt>roast</dt><dd id="detailRoast" class="sub"></dd></div>
+        <div id="detailPriceRow"><dt>price</dt><dd id="detailPrice"></dd></div>
+        <div><dt>since</dt><dd id="detailSince"></dd></div>
       </dl>
     </div>
   </div>
@@ -125,43 +118,45 @@ footer .spacer { flex: 1; }
   const $ = id => document.getElementById(id);
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const month = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
-  const price = value => (value ? `${value}원` : '');
+  const price = value => (value ? `₩${value}` : '');
   const roastText = value => String(value || '').toLowerCase();
-  const card = coffee => `<figure class="coffee" data-id="${esc(coffee.id)}" tabindex="0" role="button" aria-label="${esc(coffee.name)}">
+  const notes = list => (list || []).map(esc).join('<span class="dot">·</span>');
+  const card = (coffee, index) => {
+    const active = coffee.status === 'active';
+    const right = active ? price(coffee.price) : month(coffee.updatedAt);
+    return `<figure class="coffee" data-id="${esc(coffee.id)}" tabindex="0" role="button" aria-label="${esc(coffee.name)}">
     <div class="face"><img src="${esc(coffee.card)}" alt="${esc(coffee.name)} 라벨" loading="lazy" decoding="async"></div>
-    <figcaption>
-      <div class="name"><b>${esc(coffee.name)}</b>${coffee.engName ? `<i>${esc(coffee.engName)}</i>` : ''}</div>
-      ${coffee.cupNotes?.length ? `<div class="notes">${esc(coffee.cupNotes.join(' · '))}</div>` : ''}
-      <div class="meta"><span>${esc(roastText(coffee.roast))}${coffee.status !== 'active' && coffee.updatedAt ? ` · ${month(coffee.updatedAt)}` : ''}</span>${coffee.status === 'active' && coffee.price ? `<span class="price">${esc(price(coffee.price))}</span>` : ''}</div>
-    </figcaption>
+    <div class="info">
+      <div class="line no-line"><span class="no">${index + 1}</span></div>
+      <div class="line ko">${esc(coffee.name)}</div>
+      ${coffee.engName ? `<div class="line en">${esc(coffee.engName)}</div>` : ''}
+      ${coffee.cupNotes?.length ? `<div class="line note">${notes(coffee.cupNotes)}</div>` : ''}
+      ${coffee.roast || right ? `<div class="line row"><span>${esc(roastText(coffee.roast))}</span><span class="value">${esc(right)}</span></div>` : ''}
+    </div>
   </figure>`;
-  const now = data.coffees.filter(c => c.status === 'active'), past = data.coffees.filter(c => c.status !== 'active');
-  $('gridNow').innerHTML = now.map(card).join('') || '<p class="empty">지금 판매 중인 커피가 없습니다.</p>';
-  $('gridArchive').innerHTML = past.map(card).join('') || '<p class="empty">아직 기록이 없습니다.</p>';
-  $('countNow').textContent = now.length; $('countArchive').textContent = past.length;
-  $('generated').textContent = data.generatedAt ? `updated ${month(data.generatedAt)}.${String(new Date(data.generatedAt).getDate()).padStart(2, '0')}` : '';
-
-  const show = tab => {
-    document.querySelectorAll('nav.tabs button').forEach(button => button.classList.toggle('is-on', button.dataset.tab === tab));
-    $('deckNow').hidden = tab !== 'now'; $('deckArchive').hidden = tab !== 'archive';
-    if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
-    window.scrollTo({ top: 0 });
   };
-  document.querySelectorAll('nav.tabs button').forEach(button => button.addEventListener('click', () => show(button.dataset.tab)));
-  show(location.hash === '#archive' ? 'archive' : 'now');
+  const now = data.coffees.filter(c => c.status === 'active'), past = data.coffees.filter(c => c.status !== 'active');
+  $('gridNow').innerHTML = now.map(card).join('');
+  $('gridPast').innerHTML = past.map(card).join('');
+  $('rule').hidden = !(now.length && past.length);
+  if (!now.length && !past.length) $('gridNow').outerHTML = '<p class="empty">아직 기록이 없습니다.</p>';
+  $('generated').textContent = data.generatedAt ? `updated ${month(data.generatedAt)}.${String(new Date(data.generatedAt).getDate()).padStart(2, '0')}` : '';
+  $('logo').addEventListener('click', event => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   const dialog = $('detail');
   const open = id => {
     const coffee = data.coffees.find(c => c.id === id); if (!coffee) return;
+    const active = coffee.status === 'active';
     $('detailImg').src = coffee.card; $('detailImg').alt = `${coffee.name} 라벨`;
-    $('detailStatus').textContent = coffee.status === 'active' ? 'now serving' : 'archived';
-    $('detailStatus').classList.toggle('is-active', coffee.status === 'active');
-    $('detailName').textContent = coffee.name; $('detailEng').textContent = coffee.engName || '';
+    $('detailStatus').textContent = active ? 'now serving' : 'archived';
+    $('detailStatus').classList.toggle('is-active', active);
+    $('detailName').innerHTML = esc(coffee.name) + (coffee.engName ? `<span class="sep">·</span><span class="en">${esc(coffee.engName)}</span>` : '');
     $('detailOrigin').innerHTML = (coffee.originLines || []).map(esc).join('<br>') || '–';
-    $('detailNotes').innerHTML = (coffee.cupNotes || []).map(note => `<span class="chip">${esc(note)}</span>`).join('') + (coffee.engCupNotes ? `<div style="color:var(--muted);font-size:13px">${esc(coffee.engCupNotes)}</div>` : '') || '–';
+    $('detailNotes').innerHTML = (notes(coffee.cupNotes) || '–') + (coffee.engCupNotes ? `<div class="sub">${esc(coffee.engCupNotes)}</div>` : '');
     $('detailRoast').textContent = roastText(coffee.roast) || '–';
-    $('detailPrice').textContent = coffee.status === 'active' && coffee.price ? price(coffee.price) : '–';
-    $('detailSince').textContent = [month(coffee.createdAt), coffee.status !== 'active' ? `${month(coffee.updatedAt)} 까지` : ''].filter(Boolean).join(' – ') || '–';
+    $('detailPriceRow').hidden = !(active && coffee.price);
+    $('detailPrice').textContent = price(coffee.price);
+    $('detailSince').textContent = [month(coffee.createdAt), active ? '' : `${month(coffee.updatedAt)} 까지`].filter(Boolean).join(' – ') || '–';
     dialog.showModal();
   };
   document.querySelectorAll('.grid').forEach(grid => {
